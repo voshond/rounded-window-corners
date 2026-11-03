@@ -35,6 +35,7 @@ pre-built archive from GitHub Actions.
     - Node.js
     - npm
     - gettext
+    - GLib (for `glib-compile-schemas`)
     - [just](https://just.systems)
 
     Those packages are available in the repositories of most linux distros, so
@@ -45,7 +46,7 @@ pre-built archive from GitHub Actions.
     ```bash
     git clone https://github.com/flexagoon/rounded-window-corners
     cd rounded-window-corners
-    just install
+    ./install.sh
     ```
 
 After this, the extension will be installed to

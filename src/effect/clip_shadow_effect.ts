@@ -20,7 +20,11 @@ export const ClipShadowEffect = GObject.registerClass(
     {},
     class extends Clutter.ShaderEffect {
         vfunc_get_static_snippet() {
-            const snippet = Cogl.Snippet.new(Cogl.SnippetHook.FRAGMENT, declarations, null);
+            const snippet = Cogl.Snippet.new(
+                Cogl.SnippetHook.FRAGMENT,
+                declarations,
+                '',
+            );
             snippet.set_post(code);
             return snippet;
         }

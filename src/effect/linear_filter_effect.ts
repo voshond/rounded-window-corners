@@ -11,7 +11,9 @@ export const LinearFilterEffect = GObject.registerClass(
     {},
     class extends Clutter.ShaderEffect {
         vfunc_get_static_snippet() {
-            return Cogl.Snippet.new(Cogl.SnippetHook.FRAGMENT, '', null);
+            // This effect doesn't modify the shader itself, it only changes
+            // the texture filtering, so an empty snippet is enough.
+            return Cogl.Snippet.new(Cogl.SnippetHook.FRAGMENT, '', '');
         }
 
         vfunc_paint_target(node: Clutter.PaintNode, ctx: Clutter.PaintContext) {

@@ -17,21 +17,12 @@ const [declarations, code] = await readShader(
 export const RoundedCornersEffect = GObject.registerClass(
     {},
     class Effect extends Clutter.ShaderEffect {
-        // The published GNOME Shell typings are still on 50 and do not expose
-        // the GNOME 51 uniform API yet.
-        setUniform(name: string, values: number[]) {
-            const shader = this as unknown as Clutter.ShaderEffect & {
-                set_uniform_float: (
-                    name: string,
-                    components: number,
-                    values: number[],
-                ) => void;
-            };
-            shader.set_uniform_float(name, values.length, values);
-        }
-
         vfunc_get_static_snippet() {
-            const snippet = Cogl.Snippet.new(Cogl.SnippetHook.FRAGMENT, declarations, null);
+            const snippet = Cogl.Snippet.new(
+                Cogl.SnippetHook.FRAGMENT,
+                declarations,
+                '',
+            );
             snippet.set_post(code);
             return snippet;
         }
@@ -74,7 +65,6 @@ export const RoundedCornersEffect = GObject.registerClass(
                 1 / this.actor.get_height(),
             ];
 
-            // This is needed for squircle corners
             let exponent = smoothing * 10 + 2;
             let radius = outerRadius * 0.5 * exponent;
             const maxRadius = Math.min(
@@ -87,36 +77,16 @@ export const RoundedCornersEffect = GObject.registerClass(
             }
             borderedAreaRadius *= radius / outerRadius;
 
-            this.#setUniforms(
-                bounds,
-                radius,
-                borderWidth,
-                borderColor,
-                borderedAreaBounds,
+            this.set_uniform_float('bounds', 4, bounds);
+            this.set_uniform_float('clipRadius', 1, [radius]);
+            this.set_uniform_float('borderWidth', 1, [borderWidth]);
+            this.set_uniform_float('borderColor', 4, borderColor);
+            this.set_uniform_float('borderedAreaBounds', 4, borderedAreaBounds);
+            this.set_uniform_float('borderedAreaClipRadius', 1, [
                 borderedAreaRadius,
-                pixelStep,
-                exponent,
-            );
-        }
-
-        #setUniforms(
-            bounds: number[],
-            radius: number,
-            borderWidth: number,
-            borderColor: [number, number, number, number],
-            borderedAreaBounds: number[],
-            borderedAreaRadius: number,
-            pixelStep: number[],
-            exponent: number,
-        ) {
-            this.setUniform('bounds', bounds);
-            this.setUniform('clipRadius', [radius]);
-            this.setUniform('borderWidth', [borderWidth]);
-            this.setUniform('borderColor', borderColor);
-            this.setUniform('borderedAreaBounds', borderedAreaBounds);
-            this.setUniform('borderedAreaClipRadius', [borderedAreaRadius]);
-            this.setUniform('pixelStep', pixelStep);
-            this.setUniform('exponent', [exponent]);
+            ]);
+            this.set_uniform_float('pixelStep', 2, pixelStep);
+            this.set_uniform_float('exponent', 1, [exponent]);
             this.queue_repaint();
         }
     },
